@@ -355,15 +355,6 @@ export const initIpcMainHandlers = (mainWindow: BrowserWindow): void => {
 		const deskreenGlobal = getDeskreenGlobal();
 		const { connectedDevicesService, sharingSessionService, roomIDService } =
 			deskreenGlobal;
-		if (!connectedDevicesService.isSlotAvailable()) {
-			const waitingSession =
-				sharingSessionService.waitingForConnectionSharingSession;
-			waitingSession?.denyConnectionForPartner();
-			waitingSession?.setStatus(SharingSessionStatusEnum.NOT_CONNECTED);
-			sharingSessionService.waitingForConnectionSharingSession = null;
-			connectedDevicesService.resetPendingConnectionDevice();
-			return;
-		}
 
 		const pendingDevice = connectedDevicesService.pendingConnectionDevice;
 		if (!pendingDevice.id) {
@@ -379,7 +370,7 @@ export const initIpcMainHandlers = (mainWindow: BrowserWindow): void => {
 		try {
 			connectedDevicesService.addDevice(pendingDevice);
 		} catch (error) {
-			console.error('failed to occupy single viewer slot', error);
+			console.error('failed to add device to connected devices service', error);
 			if (sharingSession !== null) {
 				sharingSession.setStatus(SharingSessionStatusEnum.ERROR);
 				sharingSession.denyConnectionForPartner();
@@ -393,6 +384,7 @@ export const initIpcMainHandlers = (mainWindow: BrowserWindow): void => {
 			sharingSession.callPeer();
 			sharingSession.setStatus(SharingSessionStatusEnum.SHARING);
 			sharingSessionService.waitingForConnectionSharingSession = null;
+			void createWaitingForConnectionSharingSession();
 		}
 
 		connectedDevicesService.resetPendingConnectionDevice();

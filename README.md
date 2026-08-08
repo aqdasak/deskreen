@@ -1,4 +1,6 @@
-# Deskreen CE (Community Edition)
+# Deskreen Unlocked
+
+Removed the device limit of only 1 secondary display from Deskreen Community Edition.
 
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)
 (Over 2M downloads during 5 years since launch)
@@ -38,32 +40,32 @@ You will need to have `node>=v23` `npm>=10` installed.
 
 ## Starting with Custom Local IP
 
-You can start Deskreen CE with a custom local IP address using the `--local-ip` or `--ip` CLI flag. This is useful when you want to specify a particular network interface IP address.
+You can start Deskreen Unlocked with a custom local IP address using the `--local-ip` or `--ip` CLI flag. This is useful when you want to specify a particular network interface IP address.
 
 ### macOS
 
 ```bash
 # Using open command (recommended)
-open -a "Deskreen CE" --args --ip 192.168.1.100
+open -a "Deskreen Unlocked" --args --ip 192.168.1.100
 
 # Or using the executable directly
 /Applications/Deskreen\ CE.app/Contents/MacOS/Deskreen\ CE --ip 192.168.1.100
 
 # Get your IP automatically and launch
-open -a "Deskreen CE" --args --ip "192.168.1.100"
+open -a "Deskreen Unlocked" --args --ip "192.168.1.100"
 ```
 
 ### Windows
 
 ```powershell
 # Using Start-Process (PowerShell)
-Start-Process "Deskreen CE" -ArgumentList "--ip", "192.168.1.100"
+Start-Process "Deskreen Unlocked" -ArgumentList "--ip", "192.168.1.100"
 
 # Or using the executable directly
-"C:\Program Files\Deskreen CE\Deskreen CE.exe" --ip 192.168.1.100
+"C:\Program Files\Deskreen Unlocked\Deskreen Unlocked.exe" --ip 192.168.1.100
 
 # Or from Command Prompt
-start "" "C:\Program Files\Deskreen CE\Deskreen CE.exe" --ip 192.168.1.100
+start "" "C:\Program Files\Deskreen Unlocked\Deskreen Unlocked.exe" --ip 192.168.1.100
 ```
 
 ### Linux
