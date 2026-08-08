@@ -11,6 +11,16 @@ startConsoleRateLimiting();
 import { IpcEvents } from '../../common/IpcEvents.enum';
 import PeerConnection from './features/PeerConnection';
 
+// Polyfill process for simple-peer
+if (typeof window.process === 'undefined') {
+	// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+	// @ts-ignore
+	window.process = {
+		env: {},
+		nextTick: (cb: (...args: any[]) => void, ...args: any[]) => setTimeout(() => cb(...args), 0),
+	};
+}
+
 const loadDevelopmentText = (): void => {
 	// Add global error handlers
 	window.addEventListener('error', (e) => {
@@ -18,10 +28,14 @@ const loadDevelopmentText = (): void => {
 			window.electron.ipcRenderer.send('helper-debug', `Global Error: ${e.message} at ${e.filename}:${e.lineno}`);
 		} catch (err) {}
 	});
-	window.addEventListener('unhandledrejection', (e) => {
+	window.addEventListener('unhandledrejection', (event) => {
 		try {
-			window.electron.ipcRenderer.send('helper-debug', `Unhandled Rejection: ${e.reason}`);
-		} catch (err) {}
+			const stack = event.reason && event.reason.stack ? event.reason.stack : event.reason;
+			window.electron.ipcRenderer.send('helper-debug', 'Unhandled Rejection: ' + stack);
+		} catch (e) {
+			const stack = event.reason && event.reason.stack ? event.reason.stack : event.reason;
+			require('electron').ipcRenderer.send('helper-debug', 'Unhandled Rejection: ' + stack);
+		}
 	});
 
 	const root = document.getElementById('root');
