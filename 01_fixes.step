@@ -1,0 +1,25 @@
+# Deskreen Setup & Fixes - Compact Step Record
+
+1. **Fix Helper Renderer Race Condition**
+   - **File:** `src/features/SharingSessionService/SharingSession.ts` & `src/features/PeerConnectionHelperRendererService/index.ts`
+   - **Change:** Removed `did-finish-load` reliance. Added a `helper-renderer-ready` IPC listener that waits for the renderer to explicitly announce it is ready before sending `create-peer-connection-with-data`.
+
+2. **Fix `SimplePeer` Import for Vite Dev Server**
+   - **File:** `src/renderer/src/features/PeerConnection/NullSimplePeer.ts` & `handleCreatePeer.ts`
+   - **Change:** Changed `new SimplePeer()` (which relied on an unresolved static `<script>` tag in dev mode) to `import SimplePeer from 'simple-peer/simplepeer.min.js';`.
+
+3. **Polyfill Node.js `process` in Renderer**
+   - **File:** `src/renderer/src/peerConnectionHelperRendererWindowIndex.tsx`
+   - **Change:** Added a global `process` polyfill at the top of the file to prevent `ReferenceError: process is not defined` from `simple-peer`'s `readable-stream` dependency.
+   - **Code:** `window.process = { env: {}, nextTick: (cb, ...args) => setTimeout(() => cb(...args), 0) };`
+
+4. **Fix Signaling Server Room ID Query Parsing**
+   - **File:** `src/server/index.ts`
+   - **Change:** Ensured `roomId` extracted from `socket.handshake.query` is strictly a string (not an array) before passing it to `Set.has()`, preventing false `NOT_ALLOWED` disconnects.
+
+5. **Fix Localhost IP Detection for IPv6**
+   - **File:** `src/server/darkwireSocket.ts`
+   - **Change:** Updated `isLocalhostSocket` to check for both `::1` and `localhost` alongside the IPv4 loopback.
+
+6. **Firewall Note (UFW)**
+   - **Action:** If the signaling connection succeeds but the screen stream hangs indefinitely, disable UFW (`sudo ufw disable`) or allow local UDP traffic, as WebRTC requires random high UDP ports to function.

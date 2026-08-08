@@ -146,18 +146,6 @@ export default class Socket implements SocketOPTS {
 			}
 
 			const isOwnerSocket = isLocalhostSocket(this.socket);
-			if (!isOwnerSocket) {
-				const connectedViewers = (room.users || []).filter((user) => {
-					return !user.isOwner;
-				});
-				if (connectedViewers.length >= 1) {
-					this.socket.emit('NOT_ALLOWED');
-					setTimeout(() => {
-						this.socket.disconnect(true);
-					}, 0);
-					return;
-				}
-			}
 
 			const newRoom: Room = {
 				...room,

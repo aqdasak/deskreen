@@ -353,7 +353,7 @@ export const initIpcMainHandlers = (mainWindow: BrowserWindow): void => {
 
 	function startSharingOnWaitingForConnectionSharingSession(): void {
 		const deskreenGlobal = getDeskreenGlobal();
-		const { connectedDevicesService, sharingSessionService, roomIDService } =
+		const { connectedDevicesService, sharingSessionService } =
 			deskreenGlobal;
 
 		const pendingDevice = connectedDevicesService.pendingConnectionDevice;
@@ -363,9 +363,6 @@ export const initIpcMainHandlers = (mainWindow: BrowserWindow): void => {
 
 		const sharingSession =
 			sharingSessionService.waitingForConnectionSharingSession;
-		if (sharingSession !== null) {
-			roomIDService.unmarkRoomIDAsTaken(sharingSession.roomID);
-		}
 
 		try {
 			connectedDevicesService.addDevice(pendingDevice);

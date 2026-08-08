@@ -2,6 +2,9 @@
 
 Removed the device limit of only 1 secondary display from Deskreen Community Edition.
 
+
+## Derived from Deskreen Community Edition
+
 ![platform](https://img.shields.io/badge/platform-Windows%20%7C%20MacOS%20%7C%20Linux-lightgrey)
 (Over 2M downloads during 5 years since launch)
 
