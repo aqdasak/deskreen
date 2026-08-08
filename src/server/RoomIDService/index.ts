@@ -39,14 +39,18 @@ export default class RoomIDService {
 	}
 
 	markRoomIDAsTaken(id: string): void {
+		console.log('[DEBUG RoomIDService] markRoomIDAsTaken:', id);
 		this.takenRoomIDs.add(id);
 	}
 
 	unmarkRoomIDAsTaken(id: string): void {
+		console.log('[DEBUG RoomIDService] unmarkRoomIDAsTaken:', id);
 		this.takenRoomIDs.delete(id);
 	}
 
 	isRoomIDTaken(id: string): boolean {
-		return this.takenRoomIDs.has(id);
+		const has = this.takenRoomIDs.has(id);
+		console.log('[DEBUG RoomIDService] isRoomIDTaken:', id, 'has:', has, 'all taken:', Array.from(this.takenRoomIDs));
+		return has;
 	}
 }

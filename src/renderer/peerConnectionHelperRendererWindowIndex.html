@@ -8,13 +8,21 @@
 <!--      http-equiv="Content-Security-Policy"-->
 <!--      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"-->
 <!--    />-->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src *;"/>
+    <!-- CSP removed for testing -->
+    <!-- Use relative path to node_modules for dev mode, electron.vite might handle it or we can fallback -->
+    <script src="../../node_modules/simple-peer/simplepeer.min.js"></script>
     <script src="./assets/simplepeer.min.js"></script>
   </head>
   <body>
     <div id="root">
     </div>
-
+    <script>
+      window.addEventListener('error', (e) => {
+        if (window.electron && window.electron.ipcRenderer) {
+          window.electron.ipcRenderer.send('helper-debug', 'HTML Global Error: ' + e.message + ' at ' + e.filename + ':' + e.lineno);
+        }
+      });
+    </script>
     <script type="module" src="/src/peerConnectionHelperRendererWindowIndex.tsx"></script>
   </body>
 </html>

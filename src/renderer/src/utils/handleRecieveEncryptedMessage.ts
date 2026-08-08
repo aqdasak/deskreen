@@ -81,6 +81,7 @@ export function handleDeviceIPMessage(
 		deviceRoomId: peerConnection.roomID,
 	};
 	peerConnection.partnerDeviceDetails = device;
+	console.log('[DEBUG Renderer] handleDeviceIPMessage: calling onDeviceConnectedCallback with device:', JSON.stringify(device));
 	peerConnection.onDeviceConnectedCallback(device);
 }
 

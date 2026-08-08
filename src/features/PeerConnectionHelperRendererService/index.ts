@@ -26,7 +26,7 @@ export default class RendererWebrtcHelpersService {
 		return join(baseDir, `${entry}.js`);
 	}
 
-	createPeerConnectionHelperRenderer(): BrowserWindow {
+	createPeerConnectionHelperRenderer(onLoad?: () => void): BrowserWindow {
 		let helperRendererWindow: BrowserWindow | null = null;
 
 		helperRendererWindow = new BrowserWindow({
@@ -42,16 +42,24 @@ export default class RendererWebrtcHelpersService {
 			},
 		});
 
-		helperRendererWindow.loadURL(
-			`file://${this.appPath}/renderer/peerConnectionHelperRendererWindowIndex.html`,
-		);
+		// Register the onLoad callback BEFORE loadURL to prevent race condition
+		if (onLoad) {
+			helperRendererWindow.webContents.once('did-finish-load', () => {
+				if (helperRendererWindow) {
+					onLoad();
+				}
+			});
+		}
 
-		helperRendererWindow.webContents.on('did-finish-load', () => {
-			if (!helperRendererWindow) {
-				throw new Error('"helperRendererWindow" is not defined');
-			}
-			helperRendererWindow.webContents.send('start-peer-connection');
-		});
+		if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+			helperRendererWindow.loadURL(
+				`${process.env['ELECTRON_RENDERER_URL']}/peerConnectionHelperRendererWindowIndex.html`,
+			);
+		} else {
+			helperRendererWindow.loadURL(
+				`file://${this.appPath}/renderer/peerConnectionHelperRendererWindowIndex.html`,
+			);
+		}
 
 		const helperId = helperRendererWindow.webContents.id;
 		// cleanup tracking map on close to prevent memory leaks

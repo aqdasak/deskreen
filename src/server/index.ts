@@ -31,11 +31,16 @@ const getRoomIdHash = (id: string): string => {
 };
 
 const ioHandleOnConnection = (socket): void => {
-	const { roomId } = socket.handshake.query;
+	const roomIdRaw = socket.handshake.query.roomId;
+	const roomId = Array.isArray(roomIdRaw) ? roomIdRaw[0] : roomIdRaw;
+	console.log('[DEBUG Server] New socket connection. roomId:', roomId, 'type:', typeof roomId, 'remoteAddress:', socket.request.socket.remoteAddress);
 	const store = getStore();
 
 	setTimeout(async () => {
-		if (!getDeskreenGlobal().roomIDService.isRoomIDTaken(roomId)) {
+		const isRoomTaken = getDeskreenGlobal().roomIDService.isRoomIDTaken(roomId as string);
+		console.log('[DEBUG Server] isRoomIDTaken check for roomId:', roomId, 'result:', isRoomTaken);
+		if (!isRoomTaken) {
+			console.log('[DEBUG Server] Room NOT taken! Emitting NOT_ALLOWED and disconnecting.');
 			socket.emit('NOT_ALLOWED');
 			setTimeout(() => {
 				socket.disconnect(true);
@@ -48,6 +53,7 @@ const ioHandleOnConnection = (socket): void => {
 		const parsedRoom =
 			typeof storedRoom === 'string' ? JSON.parse(storedRoom) : {};
 
+		console.log('[DEBUG Server] Creating DarkwireSocket for roomId:', roomId);
 		new DarkwireSocket({
 			roomIdOriginal: roomId,
 			roomId: roomIdHash,

@@ -43,14 +43,25 @@ export default class SharingSession {
 
 		if (process.env.RUN_MODE === 'test') return;
 
-		this.peerConnectionHelperRenderer =
-			peerConnectionHelperRendererService.createPeerConnectionHelperRenderer();
-
-		this.peerConnectionHelperRenderer.webContents.on('did-finish-load', () => {
+		const sendCreatePeerConnection = (): void => {
 			// TODO: I need to remove dependency on renderer window, just to facilitate development
 			// TODO: OR I can use a Utility or Child process to handle this. https://electron-vite.org/guide/dev#utility-process-and-child-process
 			// TODO: probably using worker thread is the best option, but it will use the same resources as the main thread. child process is using more resources, but it is more isolated.
 			// TODO: https://github.com/alex8088/electron-vite-worker-example
+			console.log('[DEBUG SharingSession] sending create-peer-connection-with-data for roomID:', this.roomID);
+			
+			// Inject script to ensure we can communicate!
+			this.peerConnectionHelperRenderer?.webContents.executeJavaScript(`
+				try {
+					window.electron.ipcRenderer.send('helper-debug', 'executeJavaScript ran successfully in renderer!');
+				} catch (e) {
+					// fallback if window.electron is missing
+					require('electron').ipcRenderer.send('helper-debug', 'executeJavaScript fallback: ' + e.message);
+				}
+			`).catch(err => {
+				console.log('[DEBUG SharingSession] executeJavaScript failed:', err);
+			});
+
 			this.peerConnectionHelperRenderer?.webContents.send(
 				'create-peer-connection-with-data',
 				{
@@ -59,12 +70,40 @@ export default class SharingSession {
 					user,
 				},
 			);
-		});
+		};
+
+		// Remove the did-finish-load based logic and rely on explicit 'helper-renderer-ready' IPC
+		// to ensure the renderer's JS module has fully executed and registered its listeners.
+		this.peerConnectionHelperRenderer =
+			peerConnectionHelperRendererService.createPeerConnectionHelperRenderer();
+
+		// Forward helper renderer console messages to main process terminal for debugging
+		this.peerConnectionHelperRenderer.webContents.on(
+			'console-message',
+			(event) => {
+				// New API: event is an object with message, level, lineNumber, sourceId
+				const msg = (event as unknown as { message?: string })?.message ?? String(event);
+				if (msg.includes('[DEBUG')) {
+					console.log('[HelperRenderer Console]', msg);
+				}
+			},
+		);
 
 		this.peerConnectionHelperRenderer.webContents.on(
 			'ipc-message',
 			(_, channel, data) => {
+				if (channel === 'helper-renderer-ready') {
+					console.log('[DEBUG SharingSession] received helper-renderer-ready, sending create-peer-connection-with-data');
+					sendCreatePeerConnection();
+					return;
+				}
+				if (channel === 'helper-debug') {
+					console.log('[HelperRenderer IPC]', data);
+					return;
+				}
+				console.log('[DEBUG SharingSession] ipc-message received, channel:', channel);
 				if (channel === 'peer-connected') {
+					console.log('[DEBUG SharingSession] peer-connected! onDeviceConnectedCallback exists:', !!this.onDeviceConnectedCallback);
 					if (this.onDeviceConnectedCallback) {
 						this.onDeviceConnectedCallback(data);
 					}
@@ -86,6 +125,7 @@ export default class SharingSession {
 	}
 
 	setOnDeviceConnectedCallback(callback: (device: Device) => void): void {
+		console.log('[DEBUG SharingSession] setOnDeviceConnectedCallback registered');
 		this.onDeviceConnectedCallback = callback;
 	}
 

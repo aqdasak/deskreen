@@ -21,7 +21,11 @@ interface SocketOPTS {
 
 function isLocalhostSocket(socket: Io.Socket) {
 	const remoteAddress = socket.request.socket.remoteAddress ?? '';
-	return remoteAddress.includes(LOCALHOST_SOCKET_IP);
+	return (
+		remoteAddress.includes(LOCALHOST_SOCKET_IP) ||
+		remoteAddress.includes('::1') ||
+		remoteAddress.includes('localhost')
+	);
 }
 
 export default class Socket implements SocketOPTS {
@@ -125,6 +129,7 @@ export default class Socket implements SocketOPTS {
 		});
 
 		this.socket.on('USER_ENTER', async (payload) => {
+			console.log('[DEBUG DarkwireSocket] USER_ENTER received. payload:', JSON.stringify(payload), 'isLocalhostSocket:', isLocalhostSocket(this.socket));
 			let room: Room = (await this.fetchRoom()) as Room;
 			if (_.isEmpty(room)) {
 				room = {
